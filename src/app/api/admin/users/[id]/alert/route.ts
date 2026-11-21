@@ -7,7 +7,7 @@ const ALLOWED_ALERT_TYPES = new Set<AlertType>(["info", "warning", "ban", "mute"
 
 // ─── POST /api/admin/users/[id]/alert ─────────────────────────────────────────
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const supabase = await createClient();
   const serviceSupabase = await createServiceClient();
 
@@ -57,7 +57,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const { data: targetUser } = await (serviceSupabase as any)
     .from("users")
     .select("id")
-    .eq("id", params.id)
+    .eq("id", (await params).id)
     .single();
 
   if (!targetUser) {
@@ -68,7 +68,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const { data: alert, error: insertError } = await (serviceSupabase as any)
     .from("user_alerts")
     .insert({
-      user_id: params.id,
+      user_id: (await params).id,
       message,
       alert_type: alertType,
       sent_by: user.id,

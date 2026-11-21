@@ -14,7 +14,7 @@ async function requireAdmin(supabase: any, userId: string) {
 
 // ─── GET /api/admin/users/[id] ────────────────────────────────────────────────
 
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const supabase = await createClient();
   const serviceSupabase = await createServiceClient();
 
@@ -30,7 +30,7 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const targetId = params.id;
+  const targetId = (await params).id;
 
   const columns = [
     "id",
@@ -88,7 +88,7 @@ type PatchBody = {
 const ALLOWED_ACCOUNT_STATUSES = new Set(["active", "suspended", "banned", "muted"]);
 const ALLOWED_TIERS = new Set(["free", "premium", "high_priestess"]);
 
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const supabase = await createClient();
   const serviceSupabase = await createServiceClient();
 
@@ -152,7 +152,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   const { data: updatedUser, error: updateError } = await (serviceSupabase as any)
     .from("users")
     .update(updates)
-    .eq("id", params.id)
+    .eq("id", (await params).id)
     .select()
     .single();
 

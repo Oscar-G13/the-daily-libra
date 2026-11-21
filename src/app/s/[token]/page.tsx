@@ -7,7 +7,7 @@ import { ARCHETYPE_LABELS } from "@/types";
 import { ARCHETYPE_DESCRIPTIONS } from "@/lib/astrology/archetypes";
 
 interface Props {
-  params: { token: string };
+  params: Promise<{ token: string }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { data: user } = await (supabase as any)
     .from("users")
     .select("display_name")
-    .eq("share_token", params.token)
+    .eq("share_token", (await params).token)
     .single();
 
   const displayName = user?.display_name ?? "A Libra";
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ShareProfilePage({ params }: Props) {
-  const { token } = params;
+  const { token } = await params;
   const supabase = await createClient();
 
   // 1. Look up user by share_token

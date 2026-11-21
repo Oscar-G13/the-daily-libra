@@ -1,0 +1,5 @@
+
+# Reviewed 2026-11-21: exact historical false positives only.
+# Public client keys, intended public media URLs, fixtures, hashes and identifiers.
+# Never add real credentials here; revoke and remove them.
+ce52b8d7ed676d66c9a3e6daf10876df20f4d5f7:.github/workflows/ci.yml:stripe-access-token:50

@@ -1,3 +1,6 @@
+import { notFound } from "next/navigation";
+import { CaptureReferral } from "@/components/referrals/capture-referral";
+import { isValidReferralCode } from "@/lib/referrals/code";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { ARCHETYPE_LABELS } from "@/types";
@@ -11,14 +14,16 @@ interface InviterProfile {
   libra_profiles: { primary_archetype: string } | null;
 }
 
-export default async function JoinPage({ params }: { params: { code: string } }) {
+export default async function JoinPage({ params }: { params: Promise<{ code: string }> }) {
+  const { code } = await params;
+  if (!isValidReferralCode(code)) notFound();
   const supabase = await createClient();
 
   const { data: raw } = await supabase
     .from("users")
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     .select("display_name, avatar_url, referral_count, created_at, libra_profiles(primary_archetype)" as any)
-    .eq("referral_code", params.code)
+    .eq("referral_code", code)
     .single();
 
   const inviter = raw as InviterProfile | null;
@@ -104,7 +109,7 @@ export default async function JoinPage({ params }: { params: { code: string } })
         {/* CTA */}
         <div className="space-y-3">
           <Link
-            href={`/signup?ref=${params.code}`}
+            href={`/signup?ref=${code}`}
             className="block w-full py-4 rounded-xl bg-gold/10 border border-gold/25 text-gold font-medium hover:bg-gold/15 transition-all"
           >
             Create my Libra profile ✦
@@ -118,12 +123,7 @@ export default async function JoinPage({ params }: { params: { code: string } })
         </div>
       </div>
 
-      {/* Script to save referral code */}
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `localStorage.setItem('libra_ref', '${params.code}');`,
-        }}
-      />
+      <CaptureReferral code={code} />
     </div>
   );
 }
