@@ -1,3 +1,4 @@
+import { FooterYear } from "@/components/landing/footer-year";
 import Link from "next/link";
 
 export function LandingFooter() {
@@ -22,7 +23,7 @@ export function LandingFooter() {
         </div>
 
         <p className="text-xs text-muted-foreground/50">
-          © {new Date().getFullYear()} The Daily Libra. Built for Libras.
+          © <FooterYear /> The Daily Libra. Built for Libras.
         </p>
       </div>
     </footer>
